@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Ledger — Home Loan, EMI & SWP Planner</title>
+<meta name="description" content="Free interactive planner to model a home loan against your own capital — split funds across a mutual fund lumpsum, an SWP or bank corpus to fund the EMI, and a down payment. See EMI, payoff time, interest, prepayment savings, and tax impact live.">
+<meta name="keywords" content="home loan calculator, EMI calculator, SWP calculator, prepayment calculator, down payment planner, India home loan, property planner">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Property Ledger — Home Loan, EMI & SWP Planner">
+<meta property="og:description" content="Model a home loan against your own capital. See EMI, payoff time, interest saved by prepaying, and tax impact — all live.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234054D6'/%3E%3Cpath d='M9 20 L14 14 L18 17 L23 11' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root, [data-theme="light"]{
+  --paper:#FBFBF9;
+  --surface:#FFFFFF;
+  --surface-2:#F4F4F0;
+  --ink:#1B1F27;
+  --ink-2:#5A616E;
+  --ink-3:#8A909C;
+  --line:#E7E6E0;
+  --line-2:#D8D7D0;
+  --indigo:#4054D6;
+  --indigo-soft:#EBEDFB;
+  --jade:#0F9D74;
+  --jade-soft:#E4F4EE;
+  --amber:#E8890C;
+  --amber-soft:#FCF0DD;
+  --coral:#D64545;
+  --grid-line:#F0EFEA;
+  --seg-loan-a:#EDECE6;
+  --seg-loan-b:#E3E2DB;
+  --radius:14px;
+  --radius-sm:9px;
+  --shadow-sm:0 1px 2px rgba(27,31,39,0.04), 0 1px 3px rgba(27,31,39,0.05);
+  --shadow:0 4px 14px rgba(27,31,39,0.06), 0 1px 3px rgba(27,31,39,0.04);
+}
+[data-theme="dark"]{
+  --paper:#0E1117;
+  --surface:#171B23;
+  --surface-2:#1F242E;
+  --ink:#ECEEF2;
+  --ink-2:#A7AEBC;
+  --ink-3:#6E7686;
+  --line:#262C37;
+  --line-2:#333B48;
+  --indigo:#7C8CF0;
+  --indigo-soft:#20263C;
+  --jade:#33C89B;
+  --jade-soft:#16302A;
+  --amber:#F0A63D;
+  --amber-soft:#33280F;
+  --coral:#EC6A6A;
+  --grid-line:#20252F;
+  --seg-loan-a:#232A35;
+  --seg-loan-b:#2B333F;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.25);
+  --shadow:0 6px 20px rgba(0,0,0,0.35), 0 1px 3px rgba(0,0,0,0.25);
+}
+html{transition:none;}
+body, .panel, .card, .hero-strip, .stack, .chartcard, .hs-cell, .seg, input, button{transition:background-color .3s ease, border-color .3s ease, color .3s ease;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Inter',sans-serif;font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;padding-bottom:56px;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px;}
+::selection{background:var(--indigo);color:#fff;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+
+/* ---------- Top hero ---------- */
+.hero{padding:44px 0 30px;border-bottom:1px solid var(--line);}
+.hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.theme-toggle{
+  display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line-2);
+  color:var(--ink-2);font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;
+  padding:7px 13px;border-radius:9px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow-sm);
+}
+.theme-toggle:hover{border-color:var(--indigo);color:var(--indigo);}
+.theme-toggle svg{width:15px;height:15px;}
+.theme-toggle .ic-moon{display:none;}
+[data-theme="dark"] .theme-toggle .ic-sun{display:none;}
+[data-theme="dark"] .theme-toggle .ic-moon{display:block;}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--indigo);font-weight:600;display:flex;align-items:center;gap:9px;margin-bottom:14px;
+}
+.eyebrow .mark{width:20px;height:20px;border-radius:5px;background:var(--indigo);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;}
+h1{
+  font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:-0.02em;
+  font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 14px;
+}
+h1 .accent{color:var(--indigo);}
+.lede{color:var(--ink-2);font-size:15.5px;max-width:660px;line-height:1.6;}
+
+/* hero result strip */
+.hero-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:30px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow-sm);
+}
+.hs-cell{padding:18px 22px;border-right:1px solid var(--line);}
+.hs-cell:last-child{border-right:none;}
+.hs-cell .k{font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-bottom:7px;}
+.hs-cell .v{font-family:'JetBrains Mono',monospace;font-size:23px;font-weight:700;letter-spacing:-0.01em;line-height:1;transition:color .25s;}
+.hs-cell .sub{font-size:11.5px;color:var(--ink-3);margin-top:7px;font-family:'JetBrains Mono',monospace;}
+.hs-cell .v.indigo{color:var(--indigo);} .hs-cell .v.jade{color:var(--jade);} .hs-cell .v.amber{color:var(--amber);}
+@media(max-width:760px){.hero-strip{grid-template-columns:repeat(2,1fr);}.hs-cell:nth-child(2){border-right:none;}.hs-cell:nth-child(1),.hs-cell:nth-child(2){border-bottom:1px solid var(--line);}}
+
+/* ---------- Capital stack (signature) ---------- */
+.stack{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow-sm);}
+.stack-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:15px;}
+.stack-head .title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;}
+.stack-head .total{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-2);font-weight:600;}
+.stack-bar{display:flex;height:52px;border-radius:10px;overflow:hidden;background:var(--surface-2);}
+.seg{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 13px;
+  font-family:'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;
+  transition:width .35s cubic-bezier(.4,0,.2,1);position:relative;
+}
+.seg .sl{font-size:10px;font-weight:600;opacity:.85;line-height:1.2;}
+.seg .sv{font-size:12.5px;font-weight:700;line-height:1.3;}
+.seg.dp{background:var(--indigo);color:#fff;}
+.seg.mf{background:var(--jade);color:#fff;}
+.seg.swp{background:#7ED0B4;color:#0B3D2E;}
+.seg.loan{background:repeating-linear-gradient(135deg,var(--seg-loan-a),var(--seg-loan-a) 8px,var(--seg-loan-b) 8px,var(--seg-loan-b) 16px);color:var(--ink-2);}
+.stack-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--ink-2);}
+.stack-legend span{display:inline-flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:3px;}
+
+/* ---------- Main grid ---------- */
+.grid{display:grid;grid-template-columns:340px 1fr;gap:26px;margin-top:26px;align-items:start;}
+@media(max-width:960px){.grid{grid-template-columns:1fr;}}
+
+/* ---------- Controls ---------- */
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);position:sticky;top:16px;overflow:hidden;
+}
+@media(max-width:960px){.panel{position:static;}}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);}
+.panel-head h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;margin:0;}
+.reset-btn{
+  background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);font-size:12px;font-weight:500;
+  padding:6px 12px;border-radius:7px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;
+}
+.reset-btn:hover{background:var(--indigo-soft);border-color:var(--indigo);color:var(--indigo);}
+
+.panel-scroll{max-height:calc(100vh - 96px);overflow-y:auto;}
+@media(max-width:960px){.panel-scroll{max-height:none;}}
+.panel-scroll::-webkit-scrollbar{width:8px;}
+.panel-scroll::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px;}
+
+.group{border-bottom:1px solid var(--line);}
+.group:last-child{border-bottom:none;}
+.group > summary{
+  list-style:none;cursor:pointer;padding:15px 20px;display:flex;align-items:center;gap:11px;
+  font-size:13.5px;font-weight:600;color:var(--ink);user-select:none;transition:background .12s;
+}
+.group > summary:hover{background:var(--surface-2);}
+.group > summary::-webkit-details-marker{display:none;}
+.g-num{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--indigo);
+  background:var(--indigo-soft);width:22px;height:22px;border-radius:6px;display:inline-flex;
+  align-items:center;justify-content:center;flex:none;
+}
+.chev{margin-left:auto;width:16px;height:16px;color:var(--ink-3);transition:transform .2s;}
+.group[open] > summary .chev{transform:rotate(180deg);}
+.g-body{padding:4px 20px 20px;}
+
+.field{margin-bottom:17px;}
+.field:last-child{margin-bottom:0;}
+.field > label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-2);margin-bottom:8px;gap:8px;font-weight:450;}
+.field > label .ll{display:inline-flex;align-items:center;gap:6px;}
+.field > label b{color:var(--ink);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;white-space:nowrap;}
+.hint{font-size:11.5px;color:var(--ink-3);margin-top:8px;line-height:1.5;}
+
+.tip{
+  display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;
+  background:var(--indigo-soft);border:1px solid var(--line-2);color:var(--indigo);font-size:10px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;cursor:help;position:relative;flex:none;transition:all .15s;
+}
+.tip:hover,.tip:focus{background:var(--indigo);border-color:var(--indigo);color:#fff;outline:none;}
+.tip::after{
+  content:attr(data-tip);position:absolute;bottom:150%;left:50%;transform:translateX(-50%);
+  width:224px;background:var(--ink);color:#fff;font-size:11.5px;line-height:1.5;font-family:'Inter',sans-serif;
+  font-weight:400;padding:10px 12px;border-radius:9px;opacity:0;pointer-events:none;transition:opacity .15s;
+  z-index:50;box-shadow:0 8px 24px rgba(27,31,39,0.18);
+}
+.tip::before{
+  content:'';position:absolute;bottom:150%;left:50%;transform:translate(-50%,50%) rotate(45deg);
+  width:8px;height:8px;background:var(--ink);opacity:0;transition:opacity .15s;z-index:51;
+}
+.tip:hover::after,.tip:focus::after,.tip:hover::before,.tip:focus::before{opacity:1;}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;
+  background:var(--surface-2);outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;
+  border:2px solid var(--indigo);cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .12s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12);}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--indigo);cursor:pointer;}
+.row{display:flex;align-items:center;gap:10px;}
+.row input[type=range]{flex:1;}
+.row input[type=number]{
+  width:92px;flex:none;background:var(--surface);border:1px solid var(--line-2);color:var(--ink);
+  border-radius:8px;padding:7px 8px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
+  transition:border-color .15s, box-shadow .15s;min-width:0;
+}
+.row input[type=number]:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-soft);}
+input[type=number]::-webkit-inner-spin-button{opacity:.4;}
+
+.seg-toggle{display:flex;gap:6px;padding:4px;background:var(--surface-2);border-radius:10px;}
+.seg-toggle button{
+  flex:1;background:transparent;border:none;color:var(--ink-2);padding:9px 6px;border-radius:7px;
+  font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;
+}
+.seg-toggle button:hover{color:var(--ink);}
+.seg-toggle button.active{background:var(--surface);color:var(--indigo);font-weight:600;box-shadow:var(--shadow-sm);}
+
+/* ---------- Results ---------- */
+.results{display:flex;flex-direction:column;gap:20px;}
+.res-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:-6px;}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+@media(max-width:1080px){.cards{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:520px){.cards{grid-template-columns:1fr;}}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:17px 18px;
+  transition:transform .15s, box-shadow .15s, border-color .15s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--line-2);}
+.card .label{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);font-weight:600;margin-bottom:11px;line-height:1.35;}
+.card .value{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;letter-spacing:-0.01em;transition:color .2s;}
+.card .value.indigo{color:var(--indigo);} .card .value.jade{color:var(--jade);} .card .value.amber{color:var(--amber);} .card .value.coral{color:var(--coral);}
+.card .note{font-size:11.5px;color:var(--ink-3);margin-top:8px;line-height:1.5;}
+
+.banner{border-radius:var(--radius);padding:18px 20px;display:none;gap:15px;align-items:flex-start;border:1px solid;}
+.banner.show{display:flex;}
+.banner-ic{flex:none;width:22px;height:22px;margin-top:1px;}
+.banner .bt{font-size:14px;line-height:1.55;}
+.banner.warn{background:var(--amber-soft);border-color:#F0C67E;color:#7A4E08;}
+.banner.warn b{color:var(--amber);}
+.banner.ok{background:var(--jade-soft);border-color:#A7DCC9;color:#0A5C43;}
+.banner.ok b{color:var(--jade);}
+.gauge{margin-top:13px;}
+.gauge-track{height:8px;border-radius:5px;background:rgba(0,0,0,0.07);overflow:hidden;}
+.gauge-fill{height:100%;border-radius:5px;transition:width .35s ease;}
+.gauge-cap{display:flex;justify-content:space-between;font-size:10.5px;margin-top:6px;font-family:'JetBrains Mono',monospace;opacity:.85;}
+
+.chartcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);}
+.chartcard h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16.5px;margin:0 0 5px;}
+.chartcard p{font-size:12.5px;color:var(--ink-3);margin:0 0 18px;}
+canvas{max-height:330px;}
+
+footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:18px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="hero">
+  <div class="hero-top">
+    <div class="eyebrow"><span class="mark">◆</span> Property Financing Model</div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+      <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <span id="themeLabel">Dark</span>
+    </button>
+  </div>
+  <h1>Plan your home loan <span class="accent">against your own capital</span></h1>
+  <p class="lede">See how your funds — split across a lumpsum mutual fund, an EMI-funding corpus, and a down payment, plus any monthly prepayment from salary — stack up against a home loan. Every figure recalculates live.</p>
+
+  <div class="hero-strip">
+    <div class="hs-cell"><div class="k">Monthly EMI</div><div class="v indigo" id="h_emi">–</div><div class="sub" id="h_emi_sub"></div></div>
+    <div class="hs-cell"><div class="k">Loan clears in</div><div class="v jade" id="h_payoff">–</div><div class="sub" id="h_payoff_sub"></div></div>
+    <div class="hs-cell"><div class="k">Total interest</div><div class="v amber" id="h_interest">–</div><div class="sub" id="h_interest_sub"></div></div>
+    <div class="hs-cell"><div class="k">Wealth after horizon</div><div class="v indigo" id="h_wealth">–</div><div class="sub" id="h_wealth_sub"></div></div>
+  </div>
+</section>
+
+<div class="stack">
+  <div class="stack-head"><span class="title">Capital stack</span><span class="total" id="stack_total"></span></div>
+  <div class="stack-bar" id="stackBar"></div>
+  <div class="stack-legend">
+    <span><i class="dot" style="background:var(--indigo)"></i>Down payment</span>
+    <span><i class="dot" style="background:var(--jade)"></i>Mutual fund lumpsum</span>
+    <span><i class="dot" style="background:#7ED0B4"></i><span id="legend_corpus">SWP corpus</span></span>
+    <span><i class="dot" style="background:#E3E2DB"></i>Home loan</span>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <div class="panel-head"><h2>Your inputs</h2><button class="reset-btn" id="resetBtn">Reset</button></div>
+    <div class="panel-scroll">
+
+      <details class="group" open>
+        <summary><span class="g-num">1</span> Property &amp; funding <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="g-body">
+          <div class="field"><label><span class="ll">Property price</span><b id="v_price"></b></label>
+            <div class="row"><input type="range" id="price" min="5000000" max="50000000" step="100000" value="14000000"><input type="number" id="price_n" step="100000"></div></div>
+          <div class="field"><label><span class="ll">Own funds available</span><b id="v_own"></b></label>
+            <div class="row"><input type="range" id="own" min="2000000" max="20000000" step="100000" value="10000000"><input type="number" id="own_n" step="100000"></div></div>
+          <div class="field"><label><span class="ll">Down payment</span><b id="v_dp"></b></label>
+            <div class="row"><input type="range" id="dp" min="500000" max="10000000" step="100000" value="4000000"><input type="number" id="dp_n" step="100000"></div></div>
+          <div class="field"><label><span class="ll">MF lumpsum</span><b id="v_mf"></b></label>
+            <div class="row"><input type="range" id="mf" min="0" max="10000000" step="100000" value="2000000"><input type="number" id="mf_n" step="100000"></div></div>
+          <div class="field">
+            <label><span class="ll" id="label_corpus">EMI corpus</span><span style="color:var(--ink-2);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px" id="v_swp_display"></span></label>
+            <div class="hint">Set automatically: own funds − down payment − MF lumpsum.</div>
+          </div>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary><span class="g-num">2</span> Growth &amp; EMI funding <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="g-body">
+          <div class="field"><label><span class="ll">MF expected return</span><b id="v_mfr"></b></label>
+            <div class="row"><input type="range" id="mfr" min="4" max="20" step="0.5" value="12"><input type="number" id="mfr_n" step="0.5"></div></div>
+          <div class="field"><label>Fund the EMI from</label>
+            <div class="seg-toggle">
+              <button class="active" id="mode_swp_btn">SWP (mutual fund)</button>
+              <button id="mode_bank_btn">Bank account</button>
+            </div>
+          </div>
+          <div id="swpFields">
+            <div class="field"><label><span class="ll">SWP expected return</span><b id="v_swr"></b></label>
+              <div class="row"><input type="range" id="swr" min="4" max="18" step="0.5" value="7.5"><input type="number" id="swr_n" step="0.5"></div></div>
+          </div>
+          <div id="bankFields" style="display:none">
+            <div class="field"><label><span class="ll">Bank interest rate</span><b id="v_bankr"></b></label>
+              <div class="row"><input type="range" id="bankr" min="2" max="9" step="0.05" value="6.5"><input type="number" id="bankr_n" step="0.05"></div></div>
+            <div class="hint">Deposit insurance (DICGC) covers only ₹5L per bank — split larger balances across banks to stay insured.</div>
+          </div>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary><span class="g-num">3</span> Loan &amp; prepayment <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="g-body">
+          <div class="field"><label><span class="ll">Home loan interest</span><b id="v_lr"></b></label>
+            <div class="row"><input type="range" id="lr" min="6" max="13" step="0.05" value="8.5"><input type="number" id="lr_n" step="0.05"></div></div>
+          <div class="field"><label><span class="ll">Loan tenure</span><b id="v_tenure"></b></label>
+            <div class="row"><input type="range" id="tenure" min="5" max="30" step="1" value="20"><input type="number" id="tenure_n" step="1"></div></div>
+          <div class="field"><label><span class="ll">Extra monthly prepay</span><b id="v_extra"></b></label>
+            <div class="row"><input type="range" id="extra" min="0" max="100000" step="1000" value="0"><input type="number" id="extra_n" step="1000"></div>
+            <div class="hint">Paid from salary straight onto principal, on top of the EMI — separate from your corpus.</div></div>
+          <div class="field"><label><span class="ll">Step up prepay yearly</span><b id="v_stepup"></b></label>
+            <div class="row"><input type="range" id="stepup" min="0" max="25" step="1" value="0"><input type="number" id="stepup_n" step="1"></div>
+            <div class="hint">Prepay rises by this % each year on the loan anniversary — mirrors an annual salary hike.</div></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary><span class="g-num">4</span> Tax assumptions <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="g-body">
+          <div class="field" id="swptaxField"><label><span class="ll">SWP capital gains tax <span class="tip" tabindex="0" data-tip="Approx. equity LTCG rate, applied only to the gains portion of each withdrawal. The annual ₹1.25L exemption is ignored here for simplicity.">?</span></span><b id="v_swptax"></b></label>
+            <div class="row"><input type="range" id="swptax" min="0" max="30" step="0.5" value="12.5"><input type="number" id="swptax_n" step="0.5"></div></div>
+          <div class="field"><label><span class="ll">Marginal income tax rate <span class="tip" tabindex="0" data-tip="Values the Sec 24(b) interest and 80C principal deductions on the loan — and in bank mode, taxes interest fully as it accrues.">?</span></span><b id="v_taxrate"></b></label>
+            <div class="row"><input type="range" id="taxrate" min="0" max="42.7" step="0.5" value="30"><input type="number" id="taxrate_n" step="0.5"></div></div>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary><span class="g-num">5</span> Time horizon <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="g-body">
+          <div class="field"><label><span class="ll">View results after</span><b id="v_horizon"></b></label>
+            <div class="row"><input type="range" id="horizon" min="1" max="30" step="1" value="20"><input type="number" id="horizon_n" step="1"></div></div>
+        </div>
+      </details>
+
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="res-label">Loan &amp; growth outcome</div>
+    <div class="cards">
+      <div class="card"><div class="label">Loan amount</div><div class="value" id="c_loan">–</div><div class="note">at chosen down payment</div></div>
+      <div class="card"><div class="label">Monthly EMI</div><div class="value indigo" id="c_emi">–</div><div class="note" id="c_emi_note"></div></div>
+      <div class="card"><div class="label">Actual loan payoff</div><div class="value jade" id="c_payoff">–</div><div class="note" id="c_payoff_note"></div></div>
+      <div class="card"><div class="label">MF corpus after horizon</div><div class="value jade" id="c_mf">–</div><div class="note" id="c_mf_note"></div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="label">Total interest paid</div><div class="value amber" id="c_interest">–</div><div class="note" id="c_interest_note"></div></div>
+      <div class="card"><div class="label">Interest saved by prepaying</div><div class="value indigo" id="c_saved">–</div><div class="note">vs. EMI-only over full tenure</div></div>
+      <div class="card"><div class="label" id="c_swp_label">Corpus after horizon</div><div class="value" id="c_swp">–</div><div class="note" id="c_swp_note"></div></div>
+      <div class="card"><div class="label">Total wealth after horizon</div><div class="value indigo" id="c_total">–</div><div class="note" id="c_total_note"></div></div>
+    </div>
+
+    <div class="res-label">Tax impact</div>
+    <div class="cards" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card"><div class="label" id="c_swptax_label">Tax paid on SWP withdrawals</div><div class="value amber" id="c_swptax">–</div><div class="note" id="c_swptax_note"></div></div>
+      <div class="card"><div class="label">Tax saved via loan (24b + 80C)</div><div class="value jade" id="c_taxsaved">–</div><div class="note" id="c_taxsaved_note"></div></div>
+      <div class="card"><div class="label">Net effective interest cost</div><div class="value indigo" id="c_netinterest">–</div><div class="note">interest paid minus tax saved</div></div>
+    </div>
+
+    <div class="banner warn" id="warnBox">
+      <svg class="banner-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+      <div style="flex:1"><div class="bt" id="warnText"></div>
+        <div class="gauge"><div class="gauge-track"><div class="gauge-fill" id="gaugeWarn" style="background:var(--amber)"></div></div>
+          <div class="gauge-cap"><span>sustainable</span><span id="gaugeWarnLbl"></span><span>draining fast</span></div></div>
+      </div>
+    </div>
+    <div class="banner ok" id="okBox">
+      <svg class="banner-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+      <div style="flex:1"><div class="bt" id="okText"></div>
+        <div class="gauge"><div class="gauge-track"><div class="gauge-fill" id="gaugeOk" style="background:var(--jade)"></div></div>
+          <div class="gauge-cap"><span>sustainable</span><span id="gaugeOkLbl"></span><span>draining fast</span></div></div>
+      </div>
+    </div>
+
+    <div class="chartcard">
+      <h3>Balances over time</h3>
+      <p id="chart_subtitle">MF grows untouched · corpus funds the EMI monthly · loan balance amortises</p>
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<footer>Illustrative model only — assumes constant returns and a fixed-rate loan; real markets and loan resets will vary. Not financial advice.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmtINR = n => {
+  if (n===null||isNaN(n)) return '–';
+  const neg = n<0; n=Math.abs(Math.round(n));
+  let s=n.toString(), last3=s.slice(-3), rest=s.slice(0,-3);
+  if(rest!=='') last3=','+last3;
+  rest=rest.replace(/\B(?=(\d{2})+(?!\d))/g,",");
+  return (neg?'-':'')+'₹'+rest+last3;
+};
+const fmtLakh = n => {
+  if(n===null||isNaN(n)) return '–';
+  const cr=n/10000000;
+  if(Math.abs(cr)>=1) return cr.toFixed(2)+' Cr';
+  return (n/100000).toFixed(2)+' L';
+};
+function fillSlider(el){
+  const min=+el.min,max=+el.max,val=+el.value;
+  const pct=max>min?((val-min)/(max-min))*100:0;
+  el.style.background=`linear-gradient(90deg, var(--indigo) ${pct}%, var(--surface-2) ${pct}%)`;
+}
+let chart;
+
+function recalc(){
+  const price=+$('price').value, own=+$('own').value;
+  let dp=+$('dp').value, mf=+$('mf').value;
+  if(dp+mf>own){ if(dp>own)dp=own; mf=Math.max(0,own-dp);
+    $('dp').value=dp;$('mf').value=mf;$('dp_n').value=dp;$('mf_n').value=mf;fillSlider($('dp'));fillSlider($('mf')); }
+  const swp=Math.max(0,own-dp-mf);
+
+  const mode=window.__fundMode||'swp';
+  const mfr=+$('mfr').value/100, swr=+$('swr').value/100, bankr=+$('bankr').value/100;
+  const corpusReturn=mode==='bank'?bankr:swr;
+  const lr=+$('lr').value/100, tenure=+$('tenure').value, horizon=+$('horizon').value;
+
+  const loan=Math.max(0,price-dp);
+  const r=lr/12, n=tenure*12;
+  const emi=r===0?loan/n:loan*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  const baselineInterest=emi*n-loan;
+
+  const extra=+$('extra').value, stepupRate=+$('stepup').value/100;
+  let currentExtra=extra;
+
+  const mfMonthly=Math.pow(1+mfr,1/12)-1;
+  const mfFV=mf*Math.pow(1+mfMonthly,horizon*12);
+
+  const corpusMonthly=Math.pow(1+corpusReturn,1/12)-1;
+  const horizonMonths=horizon*12;
+  const swpTaxRate=+$('swptax').value/100, incomeTaxRate=+$('taxrate').value/100;
+
+  let loanBal=loan, payoffMonths=null, interestPaid=0, bal=swp, costBasis=swp, depletedAt=null;
+  let totalCorpusTax=0, totalTaxSaved=0, yearInterest=0, yearPrincipal=0;
+  const swpSeries=[swp], mfSeries=[mf], loanSeries=[loan];
+  const sampleEvery=Math.max(1,Math.round(horizonMonths/48));
+
+  for(let m=1;m<=horizonMonths;m++){
+    if(loanBal>0){
+      const interestPortion=loanBal*r;
+      let principalPortion=emi-interestPortion+currentExtra;
+      if(principalPortion>loanBal)principalPortion=loanBal;
+      loanBal-=principalPortion; interestPaid+=interestPortion;
+      yearInterest+=interestPortion; yearPrincipal+=principalPortion;
+      if(loanBal<=0&&payoffMonths===null)payoffMonths=m;
+    }
+    if(m%12===0&&stepupRate>0)currentExtra=currentExtra*(1+stepupRate);
+    if(m%12===0||(loanBal<=0&&yearInterest+yearPrincipal>0)){
+      totalTaxSaved+=(Math.min(yearInterest,200000)+Math.min(yearPrincipal,150000))*incomeTaxRate;
+      yearInterest=0; yearPrincipal=0;
+    }
+    if(depletedAt===null&&mode==='bank'){
+      const grossInterest=bal*corpusMonthly;
+      const taxThisMonth=grossInterest*incomeTaxRate;
+      totalCorpusTax+=taxThisMonth; bal+=grossInterest-taxThisMonth;
+      if(payoffMonths===null||m<=payoffMonths){ bal-=emi; if(bal<0){depletedAt=m;bal=0;} }
+    } else if(depletedAt===null){
+      bal=bal*(1+corpusMonthly);
+      if(payoffMonths===null||m<=payoffMonths){
+        const gainFraction=bal>0?Math.max(0,(bal-costBasis)/bal):0;
+        const denom=1-gainFraction*swpTaxRate;
+        const grossWithdrawal=denom>0?emi/denom:emi;
+        totalCorpusTax+=grossWithdrawal-emi;
+        costBasis=Math.max(0,costBasis-grossWithdrawal*(1-gainFraction));
+        bal-=grossWithdrawal; if(bal<0){depletedAt=m;bal=0;}
+      }
+    }
+    if(m%sampleEvery===0||m===horizonMonths){ swpSeries.push(bal); mfSeries.push(mf*Math.pow(1+mfMonthly,m)); loanSeries.push(loanBal); }
+  }
+  if(payoffMonths===null)payoffMonths=n>horizonMonths?n:horizonMonths;
+  const interestSaved=baselineInterest-interestPaid;
+  const netInterest=interestPaid-totalTaxSaved;
+  const payoffYears=payoffMonths/12;
+  const totalWealth=mfFV+Math.max(0,bal);
+  const corpusLabel=mode==='bank'?'Bank account':'SWP corpus';
+
+  // capital stack
+  $('stack_total').textContent='Total '+fmtLakh(price);
+  const segs=[{cls:'dp',val:dp,l:'Down payment'},{cls:'mf',val:mf,l:'MF lumpsum'},{cls:'swp',val:swp,l:corpusLabel},{cls:'loan',val:loan,l:'Home loan'}];
+  const barEl=$('stackBar'); barEl.innerHTML='';
+  segs.forEach(s=>{ const pct=s.val/price*100; const d=document.createElement('div'); d.className='seg '+s.cls; d.style.width=pct+'%';
+    if(pct>9){ d.innerHTML='<span class="sl">'+s.l+'</span><span class="sv">'+fmtLakh(s.val)+'</span>'; } barEl.appendChild(d); });
+
+  // labels
+  $('legend_corpus').textContent=corpusLabel;
+  $('label_corpus').textContent=corpusLabel;
+  $('c_swp_label').textContent=corpusLabel+' after horizon';
+  $('c_swptax_label').textContent=mode==='bank'?'Tax paid on bank interest':'Tax paid on SWP withdrawals';
+  $('c_total_note').textContent='MF + '+corpusLabel.toLowerCase()+', loan-adjusted';
+  $('chart_subtitle').textContent='MF grows untouched · '+(mode==='bank'?'bank account':'SWP corpus')+' funds the EMI monthly · loan balance amortises';
+
+  $('v_price').textContent=fmtLakh(price); $('v_own').textContent=fmtLakh(own);
+  $('v_dp').textContent=fmtLakh(dp); $('v_mf').textContent=fmtLakh(mf);
+  $('v_swp_display').textContent=fmtLakh(swp);
+  $('v_mfr').textContent=(+$('mfr').value)+'%'; $('v_swr').textContent=(+$('swr').value)+'%';
+  $('v_bankr').textContent=(+$('bankr').value)+'%'; $('v_lr').textContent=(+$('lr').value)+'%';
+  $('v_tenure').textContent=tenure+' yrs';
+  $('v_extra').textContent=extra>0?(fmtINR(extra)+'/mo'):'none';
+  $('v_stepup').textContent=stepupRate>0?((stepupRate*100)+'%/yr'):'none';
+  $('v_swptax').textContent=(+$('swptax').value)+'%'; $('v_taxrate').textContent=(+$('taxrate').value)+'%';
+  $('v_horizon').textContent=horizon+' yrs';
+
+  // hero strip
+  $('h_emi').textContent=fmtINR(emi); $('h_emi_sub').textContent='for '+tenure+' yr tenure';
+  $('h_payoff').textContent=payoffYears.toFixed(1)+' yrs'; $('h_payoff_sub').textContent=payoffMonths+' months';
+  $('h_interest').textContent=fmtINR(interestPaid); $('h_interest_sub').textContent='net '+fmtINR(Math.max(0,netInterest))+' after tax';
+  $('h_wealth').textContent=fmtINR(totalWealth); $('h_wealth_sub').textContent='at '+horizon+' yr horizon';
+
+  // cards
+  $('c_loan').textContent=fmtINR(loan);
+  $('c_emi').textContent=fmtINR(emi)+'/mo';
+  $('c_emi_note').textContent=extra>0?('+ '+fmtINR(extra)+'/mo prepay'+(stepupRate>0?(', +'+(stepupRate*100)+'%/yr'):'')+' from salary'):'over '+tenure+' yr tenure (no prepay)';
+  $('c_payoff').textContent=payoffYears.toFixed(1)+' yrs ('+payoffMonths+' mo)';
+  $('c_payoff_note').textContent=extra>0?('vs. '+tenure+' yrs originally — '+(tenure-payoffYears).toFixed(1)+' yrs earlier'):'matches original tenure';
+  $('c_interest').textContent=fmtINR(interestPaid);
+  $('c_interest_note').textContent=extra>0?'actual, with prepayment':'over full tenure';
+  $('c_saved').textContent=fmtINR(Math.max(0,interestSaved));
+  $('c_mf').textContent=fmtINR(mfFV);
+  $('c_mf_note').textContent='from '+fmtLakh(mf)+' lumpsum, untouched';
+
+  const withdrawMonthsDisplay=Math.min(horizonMonths,payoffMonths);
+  const swpEl=$('c_swp'); swpEl.textContent=fmtINR(Math.max(0,bal));
+  swpEl.className='value '+(bal<=0?'coral':'jade');
+  $('c_swp_note').textContent=depletedAt?('depleted in month '+depletedAt+' of '+withdrawMonthsDisplay):'after funding '+withdrawMonthsDisplay+' EMIs';
+  $('c_total').textContent=fmtINR(totalWealth);
+  $('c_swptax').textContent=fmtINR(totalCorpusTax);
+  $('c_swptax_note').textContent=swp>0?((totalCorpusTax/(totalCorpusTax+(withdrawMonthsDisplay*emi))*100).toFixed(1)+'% of what you withdrew'):('no '+corpusLabel.toLowerCase());
+  $('c_taxsaved').textContent=fmtINR(totalTaxSaved);
+  $('c_taxsaved_note').textContent='Sec 24(b) ₹2L + 80C ₹1.5L annual caps';
+  $('c_netinterest').textContent=fmtINR(Math.max(0,netInterest));
+
+  // banner + gauge
+  const annualWithdrawRate=swp>0?(emi*12/swp*100):0;
+  const returnPct=corpusReturn*100;
+  const gaugePct=Math.min(100,(annualWithdrawRate/(returnPct*2||1))*100);
+  const gLbl=annualWithdrawRate.toFixed(1)+'% drawn vs '+returnPct.toFixed(1)+'% earned';
+  const isRisky=depletedAt||annualWithdrawRate>returnPct+2;
+  if(isRisky){
+    $('warnBox').classList.add('show'); $('okBox').classList.remove('show');
+    $('warnText').innerHTML='<b>'+corpusLabel+' runs dry.</b> The EMI draws about '+annualWithdrawRate.toFixed(1)+'%/year from a '+fmtLakh(swp)+' corpus, against a '+returnPct.toFixed(1)+'% return. '+
+      (depletedAt?('It hits zero around month '+depletedAt+' (year '+(depletedAt/12).toFixed(1)+'), before the loan is repaid (payoff at '+payoffYears.toFixed(1)+' yrs) — the EMI must come from other income after that.'):'The draw outpaces growth, so the corpus shrinks over time. Set aside more, lower the EMI, or fund part of it from salary.');
+    $('gaugeWarn').style.width=gaugePct+'%'; $('gaugeWarnLbl').textContent=gLbl;
+  } else {
+    $('okBox').classList.add('show'); $('warnBox').classList.remove('show');
+    $('okText').innerHTML='<b>'+corpusLabel+' holds up.</b> At '+annualWithdrawRate.toFixed(1)+'%/year drawn against a '+returnPct.toFixed(1)+'% return, it funds every EMI and still closes at '+fmtINR(Math.max(0,bal))+'.';
+    $('gaugeOk').style.width=gaugePct+'%'; $('gaugeOkLbl').textContent=gLbl;
+  }
+
+  // chart
+  const cs=getComputedStyle(document.documentElement);
+  const cInk=cs.getPropertyValue('--ink').trim(), cInk3=cs.getPropertyValue('--ink-3').trim();
+  const cGrid=cs.getPropertyValue('--grid-line').trim(), cLine=cs.getPropertyValue('--line').trim();
+  const cIndigo=cs.getPropertyValue('--indigo').trim(), cJade=cs.getPropertyValue('--jade').trim(), cAmber=cs.getPropertyValue('--amber').trim();
+  const cSurface=cs.getPropertyValue('--surface').trim();
+  const labels=swpSeries.map((_,i)=>(i*(horizonMonths/(swpSeries.length-1))/12).toFixed(1)+'y');
+  if(chart)chart.destroy();
+  chart=new Chart($('chart'),{type:'line',data:{labels,datasets:[
+    {label:'MF corpus',data:mfSeries,borderColor:cJade,backgroundColor:'transparent',tension:.25,pointRadius:0,borderWidth:2.5},
+    {label:corpusLabel,data:swpSeries,borderColor:cIndigo,backgroundColor:'transparent',tension:.25,pointRadius:0,borderWidth:2.5},
+    {label:'Loan outstanding',data:loanSeries,borderColor:cAmber,backgroundColor:'transparent',tension:.25,pointRadius:0,borderWidth:2.5,borderDash:[5,4]}
+  ]},options:{responsive:true,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{labels:{color:cInk,font:{family:'Inter',size:12},usePointStyle:true,pointStyleWidth:10,padding:16}},
+      tooltip:{backgroundColor:cInk,titleColor:cSurface,bodyColor:cSurface,padding:11,cornerRadius:8,titleFont:{family:'Inter',weight:'600'},bodyFont:{family:'JetBrains Mono'},callbacks:{label:ctx=>' '+ctx.dataset.label+': '+fmtINR(ctx.parsed.y)}}},
+    scales:{x:{ticks:{color:cInk3,font:{size:11}},grid:{color:cGrid},border:{color:cLine}},
+      y:{ticks:{color:cInk3,font:{size:11},callback:v=>fmtLakh(v)},grid:{color:cGrid},border:{color:cLine}}}}});
+}
+
+const SYNC=['price','own','dp','mf','mfr','swr','bankr','lr','tenure','extra','stepup','swptax','taxrate','horizon'];
+const DEF={};
+SYNC.forEach(id=>{
+  const R=$(id),N=$(id+'_n'); DEF[id]=R.value;
+  N.min=R.min;N.max=R.max;N.step=R.step;N.value=R.value;fillSlider(R);
+  R.addEventListener('input',()=>{N.value=R.value;fillSlider(R);recalc();});
+  N.addEventListener('input',()=>{let v=N.value;if(v==='')return;v=+v;if(R.max&&v>+R.max)R.max=v;R.value=v;fillSlider(R);recalc();});
+  N.addEventListener('blur',()=>{if(N.value===''){N.value=R.value;recalc();}});
+});
+$('resetBtn').addEventListener('click',()=>{SYNC.forEach(id=>{$(id).value=DEF[id];$(id+'_n').value=DEF[id];fillSlider($(id));});setMode('swp');});
+
+window.__fundMode='swp';
+function setMode(mode){
+  window.__fundMode=mode;
+  $('mode_swp_btn').classList.toggle('active',mode==='swp');
+  $('mode_bank_btn').classList.toggle('active',mode==='bank');
+  $('swpFields').style.display=mode==='swp'?'':'none';
+  $('bankFields').style.display=mode==='bank'?'':'none';
+  $('swptaxField').style.display=mode==='swp'?'':'none';
+  recalc();
+}
+$('mode_swp_btn').addEventListener('click',()=>setMode('swp'));
+$('mode_bank_btn').addEventListener('click',()=>setMode('bank'));
+setMode('swp');
+
+// theme toggle (session only — browser storage isn't available in this sandbox)
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  $('themeLabel').textContent = t==='dark' ? 'Light' : 'Dark';
+  recalc(); // redraw chart with theme colors
+}
+$('themeToggle').addEventListener('click',()=>{
+  const cur=document.documentElement.getAttribute('data-theme')||'light';
+  setTheme(cur==='dark'?'light':'dark');
+});
+setTheme('light');
+recalc();
+</script>
+</body>
+</html>
