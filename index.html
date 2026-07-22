@@ -386,6 +386,12 @@ footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid 
           <div class="field"><label><span class="ll">Step up prepay yearly</span><b id="v_stepup"></b></label>
             <div class="row"><input type="range" id="stepup" min="0" max="25" step="1" value="0"><input type="number" id="stepup_n" step="1"></div>
             <div class="hint">Prepay rises by this % each year on the loan anniversary — mirrors an annual salary hike.</div></div>
+          <div class="field"><label><span class="ll">Step up EMI yearly</span><b id="v_stepupemi"></b></label>
+            <div class="row"><input type="range" id="stepupemi" min="0" max="25" step="1" value="0"><input type="number" id="stepupemi_n" step="1"></div>
+            <div class="hint">The EMI itself rises by this % each year on the anniversary, shortening the payoff — separate from the extra prepay above.</div></div>
+          <div class="field">
+            <label style="cursor:pointer;"><span class="ll"><input type="checkbox" id="lowerStart" style="accent-color:var(--indigo);width:14px;height:14px;"> Lower the starting EMI to fit the same tenure</span></label>
+            <div class="hint">Instead of growing today's EMI, solves for a smaller starting EMI that still fully repays the loan within the stated tenure — the way bank Step-Up/Flexi EMI products work. Needs the step-up % above to be set.</div></div>
         </div>
       </details>
 
@@ -453,6 +459,12 @@ footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid 
       <p id="chart_subtitle">MF grows untouched · corpus funds the EMI monthly · loan balance amortises</p>
       <canvas id="chart"></canvas>
     </div>
+
+    <div class="chartcard">
+      <h3>EMI breakup: interest vs. principal</h3>
+      <p id="amort_subtitle">Exactly how a bank amortises each payment — early EMIs are mostly interest, later ones mostly principal, until the two swap.</p>
+      <canvas id="amortChart"></canvas>
+    </div>
   </div>
 </div>
 
@@ -500,6 +512,33 @@ function fillSlider(el){
   el.style.background=`linear-gradient(90deg, var(--indigo) ${pct}%, var(--surface-2) ${pct}%)`;
 }
 let chart;
+let amortChart;
+
+function solveStartingEmi(loan,r,n,extraStart,stepupRate,stepupEmiRate,flatEmi){
+  function finalBalance(E0){
+    let bal=loan, curExtra=extraStart, curEmi=E0;
+    for(let m=1;m<=n;m++){
+      if(bal>0){
+        const interestPortion=bal*r;
+        let principalPortion=curEmi-interestPortion+curExtra;
+        if(principalPortion>bal)principalPortion=bal;
+        bal-=principalPortion;
+      }
+      if(m%12===0){
+        if(stepupRate>0)curExtra=curExtra*(1+stepupRate);
+        if(stepupEmiRate>0)curEmi=curEmi*(1+stepupEmiRate);
+      }
+    }
+    return bal;
+  }
+  if(finalBalance(0)<=0)return 0;
+  let lo=0, hi=flatEmi;
+  for(let i=0;i<70;i++){
+    const mid=(lo+hi)/2;
+    if(finalBalance(mid)>0)lo=mid; else hi=mid;
+  }
+  return (lo+hi)/2;
+}
 
 function recalc(){
   const price=+$('price').value, own=+$('own').value;
@@ -519,7 +558,10 @@ function recalc(){
   const baselineInterest=emi*n-loan;
 
   const extra=+$('extra').value, stepupRate=+$('stepup').value/100;
-  let currentExtra=extra;
+  const stepupEmiRate=+$('stepupemi').value/100;
+  const lowerStart=$('lowerStart').checked&&stepupEmiRate>0;
+  const startingEmi=lowerStart?solveStartingEmi(loan,r,n,extra,stepupRate,stepupEmiRate,emi):emi;
+  let currentExtra=extra, currentEmi=startingEmi, lastEmiUsed=startingEmi;
 
   const mfMonthly=Math.pow(1+mfr,1/12)-1;
   const mfFV=mf*Math.pow(1+mfMonthly,horizon*12);
@@ -531,18 +573,24 @@ function recalc(){
   let loanBal=loan, payoffMonths=null, interestPaid=0, bal=swp, costBasis=swp, depletedAt=null;
   let totalCorpusTax=0, totalTaxSaved=0, yearInterest=0, yearPrincipal=0;
   const swpSeries=[swp], mfSeries=[mf], loanSeries=[loan];
+  const interestSeries=[0], principalSeries=[0];
   const sampleEvery=Math.max(1,Math.round(horizonMonths/48));
 
   for(let m=1;m<=horizonMonths;m++){
+    let interestPortion=0, principalPortion=0;
     if(loanBal>0){
-      const interestPortion=loanBal*r;
-      let principalPortion=emi-interestPortion+currentExtra;
+      interestPortion=loanBal*r;
+      principalPortion=currentEmi-interestPortion+currentExtra;
       if(principalPortion>loanBal)principalPortion=loanBal;
       loanBal-=principalPortion; interestPaid+=interestPortion;
       yearInterest+=interestPortion; yearPrincipal+=principalPortion;
+      lastEmiUsed=currentEmi;
       if(loanBal<=0&&payoffMonths===null)payoffMonths=m;
     }
-    if(m%12===0&&stepupRate>0)currentExtra=currentExtra*(1+stepupRate);
+    if(m%12===0){
+      if(stepupRate>0)currentExtra=currentExtra*(1+stepupRate);
+      if(stepupEmiRate>0)currentEmi=currentEmi*(1+stepupEmiRate);
+    }
     if(m%12===0||(loanBal<=0&&yearInterest+yearPrincipal>0)){
       totalTaxSaved+=(Math.min(yearInterest,200000)+Math.min(yearPrincipal,150000))*incomeTaxRate;
       yearInterest=0; yearPrincipal=0;
@@ -551,19 +599,19 @@ function recalc(){
       const grossInterest=bal*corpusMonthly;
       const taxThisMonth=grossInterest*incomeTaxRate;
       totalCorpusTax+=taxThisMonth; bal+=grossInterest-taxThisMonth;
-      if(payoffMonths===null||m<=payoffMonths){ bal-=emi; if(bal<0){depletedAt=m;bal=0;} }
+      if(payoffMonths===null||m<=payoffMonths){ bal-=currentEmi; if(bal<0){depletedAt=m;bal=0;} }
     } else if(depletedAt===null){
       bal=bal*(1+corpusMonthly);
       if(payoffMonths===null||m<=payoffMonths){
         const gainFraction=bal>0?Math.max(0,(bal-costBasis)/bal):0;
         const denom=1-gainFraction*swpTaxRate;
-        const grossWithdrawal=denom>0?emi/denom:emi;
-        totalCorpusTax+=grossWithdrawal-emi;
+        const grossWithdrawal=denom>0?currentEmi/denom:currentEmi;
+        totalCorpusTax+=grossWithdrawal-currentEmi;
         costBasis=Math.max(0,costBasis-grossWithdrawal*(1-gainFraction));
         bal-=grossWithdrawal; if(bal<0){depletedAt=m;bal=0;}
       }
     }
-    if(m%sampleEvery===0||m===horizonMonths){ swpSeries.push(bal); mfSeries.push(mf*Math.pow(1+mfMonthly,m)); loanSeries.push(loanBal); }
+    if(m%sampleEvery===0||m===horizonMonths){ swpSeries.push(bal); mfSeries.push(mf*Math.pow(1+mfMonthly,m)); loanSeries.push(loanBal); interestSeries.push(interestPortion); principalSeries.push(principalPortion); }
   }
   if(payoffMonths===null)payoffMonths=n>horizonMonths?n:horizonMonths;
   const interestSaved=baselineInterest-interestPaid;
@@ -595,23 +643,28 @@ function recalc(){
   $('v_tenure').textContent=tenure+' yrs';
   $('v_extra').textContent=extra>0?(fmtINR(extra)+'/mo'):'none';
   $('v_stepup').textContent=stepupRate>0?((stepupRate*100)+'%/yr'):'none';
+  $('v_stepupemi').textContent=stepupEmiRate>0?((stepupEmiRate*100)+'%/yr'):'none';
   $('v_swptax').textContent=(+$('swptax').value)+'%'; $('v_taxrate').textContent=(+$('taxrate').value)+'%';
   $('v_horizon').textContent=horizon+' yrs';
 
   // hero strip
-  $('h_emi').textContent=fmtINR(emi); $('h_emi_sub').textContent='for '+tenure+' yr tenure';
+  $('h_emi').textContent=fmtINR(startingEmi); $('h_emi_sub').textContent=(lowerStart?'starting EMI, ':'')+'for '+tenure+' yr tenure';
   $('h_payoff').textContent=payoffYears.toFixed(1)+' yrs'; $('h_payoff_sub').textContent=payoffMonths+' months';
   $('h_interest').textContent=fmtINR(interestPaid); $('h_interest_sub').textContent='net '+fmtINR(Math.max(0,netInterest))+' after tax';
   $('h_wealth').textContent=fmtINR(totalWealth); $('h_wealth_sub').textContent='at '+horizon+' yr horizon';
 
   // cards
   $('c_loan').textContent=fmtINR(loan);
-  $('c_emi').textContent=fmtINR(emi)+'/mo';
-  $('c_emi_note').textContent=extra>0?('+ '+fmtINR(extra)+'/mo prepay'+(stepupRate>0?(', +'+(stepupRate*100)+'%/yr'):'')+' from salary'):'over '+tenure+' yr tenure (no prepay)';
+  $('c_emi').textContent=fmtINR(startingEmi)+'/mo';
+  const emiNoteParts=[];
+  if(lowerStart)emiNoteParts.push('starts '+fmtINR(startingEmi)+' (vs '+fmtINR(emi)+' standard flat EMI), rises '+(stepupEmiRate*100)+'%/yr to '+fmtINR(lastEmiUsed)+' by payoff — solved to fit the same '+tenure+'-yr tenure');
+  else if(stepupEmiRate>0)emiNoteParts.push('EMI itself rises '+(stepupEmiRate*100)+'%/yr, to '+fmtINR(lastEmiUsed)+' by payoff');
+  if(extra>0)emiNoteParts.push('+ '+fmtINR(extra)+'/mo prepay'+(stepupRate>0?(', +'+(stepupRate*100)+'%/yr'):'')+' from salary');
+  $('c_emi_note').textContent=emiNoteParts.length?emiNoteParts.join('; '):'over '+tenure+' yr tenure (no prepay)';
   $('c_payoff').textContent=payoffYears.toFixed(1)+' yrs ('+payoffMonths+' mo)';
-  $('c_payoff_note').textContent=extra>0?('vs. '+tenure+' yrs originally — '+(tenure-payoffYears).toFixed(1)+' yrs earlier'):'matches original tenure';
+  $('c_payoff_note').textContent=lowerStart?('solved to fully repay within the '+tenure+'-yr tenure'):((extra>0||stepupEmiRate>0)?('vs. '+tenure+' yrs originally — '+(tenure-payoffYears).toFixed(1)+' yrs earlier'):'matches original tenure');
   $('c_interest').textContent=fmtINR(interestPaid);
-  $('c_interest_note').textContent=extra>0?'actual, with prepayment':'over full tenure';
+  $('c_interest_note').textContent=lowerStart?'actual, with step-up EMI':((extra>0||stepupEmiRate>0)?'actual, with prepayment':'over full tenure');
   $('c_saved').textContent=fmtINR(Math.max(0,interestSaved));
   $('c_mf').textContent=fmtINR(mfFV);
   $('c_mf_note').textContent='from '+fmtLakh(mf)+' lumpsum, untouched';
@@ -661,9 +714,19 @@ function recalc(){
       tooltip:{backgroundColor:cInk,titleColor:cSurface,bodyColor:cSurface,padding:11,cornerRadius:8,titleFont:{family:'Inter',weight:'600'},bodyFont:{family:'JetBrains Mono'},callbacks:{label:ctx=>' '+ctx.dataset.label+': '+fmtINR(ctx.parsed.y)}}},
     scales:{x:{ticks:{color:cInk3,font:{size:11}},grid:{color:cGrid},border:{color:cLine}},
       y:{ticks:{color:cInk3,font:{size:11},callback:v=>fmtLakh(v)},grid:{color:cGrid},border:{color:cLine}}}}});
+
+  if(amortChart)amortChart.destroy();
+  amortChart=new Chart($('amortChart'),{type:'line',data:{labels,datasets:[
+    {label:'Interest portion',data:interestSeries,borderColor:cAmber,backgroundColor:cAmber+'22',fill:true,tension:.25,pointRadius:0,borderWidth:2.5},
+    {label:'Principal portion',data:principalSeries,borderColor:cJade,backgroundColor:cJade+'22',fill:true,tension:.25,pointRadius:0,borderWidth:2.5}
+  ]},options:{responsive:true,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{labels:{color:cInk,font:{family:'Inter',size:12},usePointStyle:true,pointStyleWidth:10,padding:16}},
+      tooltip:{backgroundColor:cInk,titleColor:cSurface,bodyColor:cSurface,padding:11,cornerRadius:8,titleFont:{family:'Inter',weight:'600'},bodyFont:{family:'JetBrains Mono'},callbacks:{label:ctx=>' '+ctx.dataset.label+': '+fmtINR(ctx.parsed.y)}}},
+    scales:{x:{ticks:{color:cInk3,font:{size:11}},grid:{color:cGrid},border:{color:cLine}},
+      y:{ticks:{color:cInk3,font:{size:11},callback:v=>fmtLakh(v)},grid:{color:cGrid},border:{color:cLine}}}}});
 }
 
-const SYNC=['price','own','dp','mf','mfr','swr','bankr','lr','tenure','extra','stepup','swptax','taxrate','horizon'];
+const SYNC=['price','own','dp','mf','mfr','swr','bankr','lr','tenure','extra','stepup','stepupemi','swptax','taxrate','horizon'];
 const DEF={};
 SYNC.forEach(id=>{
   const R=$(id),N=$(id+'_n'); DEF[id]=R.value;
@@ -672,7 +735,8 @@ SYNC.forEach(id=>{
   N.addEventListener('input',()=>{let v=N.value;if(v==='')return;v=+v;if(R.max&&v>+R.max)R.max=v;R.value=v;fillSlider(R);recalc();});
   N.addEventListener('blur',()=>{if(N.value===''){N.value=R.value;recalc();}});
 });
-$('resetBtn').addEventListener('click',()=>{SYNC.forEach(id=>{$(id).value=DEF[id];$(id+'_n').value=DEF[id];fillSlider($(id));});setMode('swp');});
+$('lowerStart').addEventListener('change',recalc);
+$('resetBtn').addEventListener('click',()=>{SYNC.forEach(id=>{$(id).value=DEF[id];$(id+'_n').value=DEF[id];fillSlider($(id));});$('lowerStart').checked=false;setMode('swp');});
 
 window.__fundMode='swp';
 function setMode(mode){
