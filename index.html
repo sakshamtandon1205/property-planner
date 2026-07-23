@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Property Ledger — Home Loan, EMI & SWP Planner</title>
-<meta name="description" content="Free interactive planner to model a home loan against your own capital — split funds across a mutual fund lumpsum, an SWP or bank corpus to fund the EMI, and a down payment. See EMI, payoff time, interest, prepayment savings, and tax impact live.">
+<title>Property Ledger · Home Loan, EMI & SWP Planner</title>
+<meta name="description" content="Free interactive planner to model a home loan against your own capital. Split funds across a mutual fund lumpsum, an SWP or bank corpus to fund the EMI, and a down payment. See EMI, payoff time, interest, prepayment savings, and tax impact live.">
 <meta name="keywords" content="home loan calculator, EMI calculator, SWP calculator, prepayment calculator, down payment planner, India home loan, property planner">
 <meta name="robots" content="index, follow">
-<meta property="og:title" content="Property Ledger — Home Loan, EMI & SWP Planner">
-<meta property="og:description" content="Model a home loan against your own capital. See EMI, payoff time, interest saved by prepaying, and tax impact — all live.">
+<meta property="og:title" content="Property Ledger · Home Loan, EMI & SWP Planner">
+<meta property="og:description" content="Model a home loan against your own capital. See EMI, payoff time, interest saved by prepaying, and tax impact, all live.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234054D6'/%3E%3Cpath d='M9 20 L14 14 L18 17 L23 11' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -262,7 +262,10 @@ input[type=number]:disabled, input[type=number][readonly]{-webkit-text-fill-colo
 .gauge{margin-top:13px;}
 .gauge-track{height:8px;border-radius:5px;background:rgba(0,0,0,0.07);overflow:hidden;}
 .gauge-fill{height:100%;border-radius:5px;transition:width .35s ease;}
-.gauge-cap{display:flex;justify-content:space-between;font-size:10.5px;margin-top:6px;font-family:'JetBrains Mono',monospace;opacity:.85;}
+.gauge-cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:10.5px;margin-top:6px;font-family:'JetBrains Mono',monospace;opacity:.85;}
+.gauge-cap span{flex:none;}
+.gauge-cap span:nth-child(2){flex:1 1 100%;text-align:center;order:3;}
+@media(min-width:481px){.gauge-cap span:nth-child(2){flex:none;order:0;}}
 
 .chartcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);}
 .chartcard h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16.5px;margin:0 0 5px;}
@@ -306,7 +309,7 @@ footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid 
     </button>
   </div>
   <h1>Plan your home loan <span class="accent">against your own capital</span></h1>
-  <p class="lede">See how your funds — split across a lumpsum mutual fund, an EMI-funding corpus, and a down payment, plus any monthly prepayment from salary — stack up against a home loan. Every figure recalculates live.</p>
+  <p class="lede">See how your funds, split across a lumpsum mutual fund, an EMI-funding corpus, and a down payment, plus any monthly prepayment from salary, stack up against a home loan. Every figure recalculates live.</p>
 
   <div class="hero-strip">
     <div class="hs-cell"><div class="k">Monthly EMI</div><div class="v indigo" id="h_emi">–</div><div class="sub" id="h_emi_sub"></div></div>
@@ -368,7 +371,7 @@ footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid 
           <div id="bankFields" style="display:none">
             <div class="field"><label><span class="ll">Bank interest rate</span><b id="v_bankr"></b></label>
               <div class="row"><input type="range" id="bankr" min="2" max="9" step="0.05" value="6.5"><input type="number" id="bankr_n" step="0.05"></div></div>
-            <div class="hint">Deposit insurance (DICGC) covers only ₹5L per bank — split larger balances across banks to stay insured.</div>
+            <div class="hint">Deposit insurance (DICGC) covers only ₹5L per bank. Split larger balances across banks to stay insured.</div>
           </div>
         </div>
       </details>
@@ -377,21 +380,18 @@ footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid 
         <summary><span class="g-num">3</span> Loan &amp; prepayment <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span></summary>
         <div class="g-body">
           <div class="field"><label><span class="ll">Home loan interest</span><b id="v_lr"></b></label>
-            <div class="row"><input type="range" id="lr" min="6" max="13" step="0.05" value="8.5"><input type="number" id="lr_n" step="0.05"></div></div>
+            <div class="row"><input type="range" id="lr" min="6" max="13" step="0.05" value="7.5"><input type="number" id="lr_n" step="0.05"></div></div>
           <div class="field"><label><span class="ll">Loan tenure</span><b id="v_tenure"></b></label>
             <div class="row"><input type="range" id="tenure" min="5" max="30" step="1" value="20"><input type="number" id="tenure_n" step="1"></div></div>
           <div class="field"><label><span class="ll">Extra monthly prepay</span><b id="v_extra"></b></label>
             <div class="row"><input type="range" id="extra" min="0" max="100000" step="1000" value="0"><input type="number" id="extra_n" step="1000"></div>
-            <div class="hint">Paid from salary straight onto principal, on top of the EMI — separate from your corpus.</div></div>
+            <div class="hint">Paid from salary straight onto principal, on top of the EMI. Separate from your corpus.</div></div>
           <div class="field"><label><span class="ll">Step up prepay yearly</span><b id="v_stepup"></b></label>
             <div class="row"><input type="range" id="stepup" min="0" max="25" step="1" value="0"><input type="number" id="stepup_n" step="1"></div>
-            <div class="hint">Prepay rises by this % each year on the loan anniversary — mirrors an annual salary hike.</div></div>
+            <div class="hint">Prepay rises by this % each year on the loan anniversary. Mirrors an annual salary hike.</div></div>
           <div class="field"><label><span class="ll">Step up EMI yearly</span><b id="v_stepupemi"></b></label>
             <div class="row"><input type="range" id="stepupemi" min="0" max="25" step="1" value="0"><input type="number" id="stepupemi_n" step="1"></div>
-            <div class="hint">The EMI itself rises by this % each year on the anniversary, shortening the payoff — separate from the extra prepay above.</div></div>
-          <div class="field">
-            <label style="cursor:pointer;"><span class="ll"><input type="checkbox" id="lowerStart" style="accent-color:var(--indigo);width:14px;height:14px;"> Lower the starting EMI to fit the same tenure</span></label>
-            <div class="hint">Instead of growing today's EMI, solves for a smaller starting EMI that still fully repays the loan within the stated tenure — the way bank Step-Up/Flexi EMI products work. Needs the step-up % above to be set.</div></div>
+            <div class="hint">The EMI itself rises by this % each year on the anniversary, shortening the payoff. Separate from the extra prepay above.</div></div>
         </div>
       </details>
 
@@ -400,7 +400,7 @@ footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid 
         <div class="g-body">
           <div class="field" id="swptaxField"><label><span class="ll">SWP capital gains tax <span class="tip" tabindex="0" data-tip="Approx. equity LTCG rate, applied only to the gains portion of each withdrawal. The annual ₹1.25L exemption is ignored here for simplicity.">?</span></span><b id="v_swptax"></b></label>
             <div class="row"><input type="range" id="swptax" min="0" max="30" step="0.5" value="12.5"><input type="number" id="swptax_n" step="0.5"></div></div>
-          <div class="field"><label><span class="ll">Marginal income tax rate <span class="tip" tabindex="0" data-tip="Values the Sec 24(b) interest and 80C principal deductions on the loan — and in bank mode, taxes interest fully as it accrues.">?</span></span><b id="v_taxrate"></b></label>
+          <div class="field"><label><span class="ll">Marginal income tax rate <span class="tip" tabindex="0" data-tip="Values the Sec 24(b) interest and 80C principal deductions on the loan. In bank mode, taxes interest fully as it accrues.">?</span></span><b id="v_taxrate"></b></label>
             <div class="row"><input type="range" id="taxrate" min="0" max="42.7" step="0.5" value="30"><input type="number" id="taxrate_n" step="0.5"></div></div>
         </div>
       </details>
@@ -409,7 +409,8 @@ footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid 
         <summary><span class="g-num">5</span> Time horizon <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span></summary>
         <div class="g-body">
           <div class="field"><label><span class="ll">View results after</span><b id="v_horizon"></b></label>
-            <div class="row"><input type="range" id="horizon" min="1" max="30" step="1" value="20"><input type="number" id="horizon_n" step="1"></div></div>
+            <div class="row"><input type="range" id="horizon" min="1" max="30" step="1" value="20"><input type="number" id="horizon_n" step="1"></div>
+            <div class="hint">Follows the loan's payoff automatically. Drag it yourself to look further out.</div></div>
         </div>
       </details>
 
@@ -462,7 +463,7 @@ footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid 
 
     <div class="chartcard">
       <h3>EMI breakup: interest vs. principal</h3>
-      <p id="amort_subtitle">Exactly how a bank amortises each payment — early EMIs are mostly interest, later ones mostly principal, until the two swap.</p>
+      <p id="amort_subtitle">Exactly how a bank amortises each payment: early EMIs are mostly interest, later ones mostly principal, until the two swap.</p>
       <canvas id="amortChart"></canvas>
     </div>
   </div>
@@ -486,7 +487,7 @@ footer{margin-top:36px;font-size:11.5px;color:var(--ink-3);border-top:1px solid 
       <a href="mailto:sakshamtandon1205@gmail.com" style="display:block;color:var(--ink-2);font-size:13.5px;margin-bottom:8px;text-decoration:none;">sakshamtandon1205@gmail.com</a>
     </div>
   </div>
-  <p style="font-size:11.5px;color:var(--ink-3);margin-top:24px;line-height:1.6;">Illustrative model only — assumes constant returns and a fixed-rate loan; real markets and loan resets will vary. Not financial advice. © 2026 PlanMyLoans.</p>
+  <p style="font-size:11.5px;color:var(--ink-3);margin-top:24px;line-height:1.6;">Illustrative model only: assumes constant returns and a fixed-rate loan; real markets and loan resets will vary. Not financial advice. © 2026 PlanMyLoans.</p>
 </footer>
 </div>
 
@@ -513,31 +514,24 @@ function fillSlider(el){
 }
 let chart;
 let amortChart;
+let horizonAuto=true;
 
-function solveStartingEmi(loan,r,n,extraStart,stepupRate,stepupEmiRate,flatEmi){
-  function finalBalance(E0){
-    let bal=loan, curExtra=extraStart, curEmi=E0;
-    for(let m=1;m<=n;m++){
-      if(bal>0){
-        const interestPortion=bal*r;
-        let principalPortion=curEmi-interestPortion+curExtra;
-        if(principalPortion>bal)principalPortion=bal;
-        bal-=principalPortion;
-      }
-      if(m%12===0){
-        if(stepupRate>0)curExtra=curExtra*(1+stepupRate);
-        if(stepupEmiRate>0)curEmi=curEmi*(1+stepupEmiRate);
-      }
+function quickPayoffMonths(loan,r,n,extraStart,stepupRate,stepupEmiRate,startEmi){
+  let bal=loan, curExtra=extraStart, curEmi=startEmi;
+  for(let m=1;m<=n;m++){
+    if(bal>0){
+      const interestPortion=bal*r;
+      let principalPortion=curEmi-interestPortion+curExtra;
+      if(principalPortion>bal)principalPortion=bal;
+      bal-=principalPortion;
+      if(bal<=0)return m;
     }
-    return bal;
+    if(m%12===0){
+      if(stepupRate>0)curExtra=curExtra*(1+stepupRate);
+      if(stepupEmiRate>0)curEmi=curEmi*(1+stepupEmiRate);
+    }
   }
-  if(finalBalance(0)<=0)return 0;
-  let lo=0, hi=flatEmi;
-  for(let i=0;i<70;i++){
-    const mid=(lo+hi)/2;
-    if(finalBalance(mid)>0)lo=mid; else hi=mid;
-  }
-  return (lo+hi)/2;
+  return n;
 }
 
 function recalc(){
@@ -550,7 +544,7 @@ function recalc(){
   const mode=window.__fundMode||'swp';
   const mfr=+$('mfr').value/100, swr=+$('swr').value/100, bankr=+$('bankr').value/100;
   const corpusReturn=mode==='bank'?bankr:swr;
-  const lr=+$('lr').value/100, tenure=+$('tenure').value, horizon=+$('horizon').value;
+  const lr=+$('lr').value/100, tenure=+$('tenure').value;
 
   const loan=Math.max(0,price-dp);
   const r=lr/12, n=tenure*12;
@@ -559,9 +553,16 @@ function recalc(){
 
   const extra=+$('extra').value, stepupRate=+$('stepup').value/100;
   const stepupEmiRate=+$('stepupemi').value/100;
-  const lowerStart=$('lowerStart').checked&&stepupEmiRate>0;
-  const startingEmi=lowerStart?solveStartingEmi(loan,r,n,extra,stepupRate,stepupEmiRate,emi):emi;
-  let currentExtra=extra, currentEmi=startingEmi, lastEmiUsed=startingEmi;
+  let currentExtra=extra, currentEmi=emi, lastEmiUsed=emi;
+
+  if(horizonAuto){
+    const truePayoffMonths=quickPayoffMonths(loan,r,n,extra,stepupRate,stepupEmiRate,emi);
+    const newHorizon=Math.min(30,Math.max(1,Math.ceil(truePayoffMonths/12)));
+    if(+$('horizon').value!==newHorizon){
+      $('horizon').value=newHorizon;$('horizon_n').value=newHorizon;fillSlider($('horizon'));
+    }
+  }
+  const horizon=+$('horizon').value;
 
   const mfMonthly=Math.pow(1+mfr,1/12)-1;
   const mfFV=mf*Math.pow(1+mfMonthly,horizon*12);
@@ -648,23 +649,22 @@ function recalc(){
   $('v_horizon').textContent=horizon+' yrs';
 
   // hero strip
-  $('h_emi').textContent=fmtINR(startingEmi); $('h_emi_sub').textContent=(lowerStart?'starting EMI, ':'')+'for '+tenure+' yr tenure';
+  $('h_emi').textContent=fmtINR(emi); $('h_emi_sub').textContent='for '+tenure+' yr tenure';
   $('h_payoff').textContent=payoffYears.toFixed(1)+' yrs'; $('h_payoff_sub').textContent=payoffMonths+' months';
   $('h_interest').textContent=fmtINR(interestPaid); $('h_interest_sub').textContent='net '+fmtINR(Math.max(0,netInterest))+' after tax';
   $('h_wealth').textContent=fmtINR(totalWealth); $('h_wealth_sub').textContent='at '+horizon+' yr horizon';
 
   // cards
   $('c_loan').textContent=fmtINR(loan);
-  $('c_emi').textContent=fmtINR(startingEmi)+'/mo';
+  $('c_emi').textContent=fmtINR(emi)+'/mo';
   const emiNoteParts=[];
-  if(lowerStart)emiNoteParts.push('starts '+fmtINR(startingEmi)+' (vs '+fmtINR(emi)+' standard flat EMI), rises '+(stepupEmiRate*100)+'%/yr to '+fmtINR(lastEmiUsed)+' by payoff — solved to fit the same '+tenure+'-yr tenure');
-  else if(stepupEmiRate>0)emiNoteParts.push('EMI itself rises '+(stepupEmiRate*100)+'%/yr, to '+fmtINR(lastEmiUsed)+' by payoff');
+  if(stepupEmiRate>0)emiNoteParts.push('EMI itself rises '+(stepupEmiRate*100)+'%/yr, to '+fmtINR(lastEmiUsed)+' by payoff');
   if(extra>0)emiNoteParts.push('+ '+fmtINR(extra)+'/mo prepay'+(stepupRate>0?(', +'+(stepupRate*100)+'%/yr'):'')+' from salary');
   $('c_emi_note').textContent=emiNoteParts.length?emiNoteParts.join('; '):'over '+tenure+' yr tenure (no prepay)';
   $('c_payoff').textContent=payoffYears.toFixed(1)+' yrs ('+payoffMonths+' mo)';
-  $('c_payoff_note').textContent=lowerStart?('solved to fully repay within the '+tenure+'-yr tenure'):((extra>0||stepupEmiRate>0)?('vs. '+tenure+' yrs originally — '+(tenure-payoffYears).toFixed(1)+' yrs earlier'):'matches original tenure');
+  $('c_payoff_note').textContent=(extra>0||stepupEmiRate>0)?('vs. '+tenure+' yrs originally, '+(tenure-payoffYears).toFixed(1)+' yrs earlier'):'matches original tenure';
   $('c_interest').textContent=fmtINR(interestPaid);
-  $('c_interest_note').textContent=lowerStart?'actual, with step-up EMI':((extra>0||stepupEmiRate>0)?'actual, with prepayment':'over full tenure');
+  $('c_interest_note').textContent=(extra>0||stepupEmiRate>0)?'actual, with prepayment':'over full tenure';
   $('c_saved').textContent=fmtINR(Math.max(0,interestSaved));
   $('c_mf').textContent=fmtINR(mfFV);
   $('c_mf_note').textContent='from '+fmtLakh(mf)+' lumpsum, untouched';
@@ -689,7 +689,7 @@ function recalc(){
   if(isRisky){
     $('warnBox').classList.add('show'); $('okBox').classList.remove('show');
     $('warnText').innerHTML='<b>'+corpusLabel+' runs dry.</b> The EMI draws about '+annualWithdrawRate.toFixed(1)+'%/year from a '+fmtLakh(swp)+' corpus, against a '+returnPct.toFixed(1)+'% return. '+
-      (depletedAt?('It hits zero around month '+depletedAt+' (year '+(depletedAt/12).toFixed(1)+'), before the loan is repaid (payoff at '+payoffYears.toFixed(1)+' yrs) — the EMI must come from other income after that.'):'The draw outpaces growth, so the corpus shrinks over time. Set aside more, lower the EMI, or fund part of it from salary.');
+      (depletedAt?('It hits zero around month '+depletedAt+' (year '+(depletedAt/12).toFixed(1)+'), before the loan is repaid (payoff at '+payoffYears.toFixed(1)+' yrs). The EMI must come from other income after that.'):'The draw outpaces growth, so the corpus shrinks over time. Set aside more, lower the EMI, or fund part of it from salary.');
     $('gaugeWarn').style.width=gaugePct+'%'; $('gaugeWarnLbl').textContent=gLbl;
   } else {
     $('okBox').classList.add('show'); $('warnBox').classList.remove('show');
@@ -731,12 +731,11 @@ const DEF={};
 SYNC.forEach(id=>{
   const R=$(id),N=$(id+'_n'); DEF[id]=R.value;
   N.min=R.min;N.max=R.max;N.step=R.step;N.value=R.value;fillSlider(R);
-  R.addEventListener('input',()=>{N.value=R.value;fillSlider(R);recalc();});
-  N.addEventListener('input',()=>{let v=N.value;if(v==='')return;v=+v;if(R.max&&v>+R.max)R.max=v;R.value=v;fillSlider(R);recalc();});
+  R.addEventListener('input',()=>{if(id==='horizon')horizonAuto=false;N.value=R.value;fillSlider(R);recalc();});
+  N.addEventListener('input',()=>{if(id==='horizon')horizonAuto=false;let v=N.value;if(v==='')return;v=+v;if(R.max&&v>+R.max)R.max=v;R.value=v;fillSlider(R);recalc();});
   N.addEventListener('blur',()=>{if(N.value===''){N.value=R.value;recalc();}});
 });
-$('lowerStart').addEventListener('change',recalc);
-$('resetBtn').addEventListener('click',()=>{SYNC.forEach(id=>{$(id).value=DEF[id];$(id+'_n').value=DEF[id];fillSlider($(id));});$('lowerStart').checked=false;setMode('swp');});
+$('resetBtn').addEventListener('click',()=>{SYNC.forEach(id=>{$(id).value=DEF[id];$(id+'_n').value=DEF[id];fillSlider($(id));});horizonAuto=true;setMode('swp');});
 
 window.__fundMode='swp';
 function setMode(mode){
@@ -752,7 +751,7 @@ $('mode_swp_btn').addEventListener('click',()=>setMode('swp'));
 $('mode_bank_btn').addEventListener('click',()=>setMode('bank'));
 setMode('swp');
 
-// theme toggle (session only — browser storage isn't available in this sandbox)
+// theme toggle (session only; browser storage isn't available in this sandbox)
 function setTheme(t){
   document.documentElement.setAttribute('data-theme',t);
   $('themeLabel').textContent = t==='dark' ? 'Light' : 'Dark';

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact — PlanMyLoans</title>
-<meta name="description" content="Get in touch with PlanMyLoans — questions, feedback, bug reports, or just to say hello.">
+<title>Contact · PlanMyLoans</title>
+<meta name="description" content="Get in touch with PlanMyLoans: questions, feedback, bug reports, or just to say hello.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234054D6'/%3E%3Cpath d='M9 20 L14 14 L18 17 L23 11' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 <style>
@@ -17,9 +17,11 @@
   display:flex;align-items:center;justify-content:center;flex:none;
 }
 .contact-card .ic svg{width:24px;height:24px;}
+.contact-card > div{min-width:0;}
 .contact-card h3{font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 0 4px;}
 .contact-card p{margin:0;color:var(--ink-2);font-size:14px;}
-.contact-card .addr{font-family:'JetBrains Mono',monospace;color:var(--indigo);font-weight:600;font-size:15px;}
+.contact-card .addr{font-family:'JetBrains Mono',monospace;color:var(--indigo);font-weight:600;font-size:15px;word-break:break-all;}
+@media(max-width:480px){.contact-card{padding:22px;gap:14px;}.contact-card .addr{font-size:13px;}}
 .topics{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px;}
 @media(max-width:600px){.topics{grid-template-columns:1fr;}}
 .topic{background:var(--surface-2);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);}
@@ -41,7 +43,7 @@
 <section class="page-hero"><div class="wrap">
   <div class="eyebrow">Contact</div>
   <h1>Say hello, or tell me <span class="accent">something's broken</span>.</h1>
-  <p class="lede">This is a one-person project, so replies come from an actual human — usually within a few days, sometimes faster if I'm procrastinating on something else.</p>
+  <p class="lede">This is a one-person project, so replies come from an actual human, usually within a few days, sometimes faster if I'm procrastinating on something else.</p>
 </div></section>
 
 <div class="simple-page">
@@ -50,23 +52,23 @@
   <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></div>
   <div>
     <h3>Email</h3>
-    <p>For anything — bugs, feature ideas, corrections, or general feedback.</p>
+    <p>For anything: bugs, feature ideas, corrections, or general feedback.</p>
     <a class="addr" href="mailto:sakshamtandon1205@gmail.com">sakshamtandon1205@gmail.com</a>
   </div>
 </div>
 
 <h2>What's useful to include</h2>
-<p>If you're reporting something wrong with the calculator, it helps a lot to mention what you were entering (e.g. property price, loan tenure, which mode — SWP or bank) so I can reproduce it rather than guess.</p>
+<p>If you're reporting something wrong with the calculator, it helps a lot to mention what you were entering (e.g. property price, loan tenure, SWP or bank mode) so I can reproduce it rather than guess.</p>
 
 <div class="topics">
-  <div class="topic"><b>Found a bug</b>Tell me what you entered and what looked wrong — screenshots help.</div>
-  <div class="topic"><b>Feature request</b>New calculation, new field, new comparison — I read every one.</div>
+  <div class="topic"><b>Found a bug</b>Tell me what you entered and what looked wrong. Screenshots help.</div>
+  <div class="topic"><b>Feature request</b>New calculation, new field, new comparison. I read every one.</div>
   <div class="topic"><b>Content feedback</b>Spotted something inaccurate in a guide? Please flag it, seriously.</div>
   <div class="topic"><b>General feedback</b>Even "this helped me" is genuinely nice to hear.</div>
 </div>
 
 <h2>Follow along</h2>
-<p>Instagram and Facebook pages for PlanMyLoans are on the way — links will appear here once they're live.</p>
+<p>Instagram and Facebook pages for PlanMyLoans are on the way. Links will appear here once they're live.</p>
 
 <div class="cta-box">
   <h3>In the meantime</h3>
